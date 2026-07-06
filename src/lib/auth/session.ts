@@ -3,8 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { AppRole } from "@/lib/supabase/types";
 
 /**
- * Fetches the current authenticated user plus their `profiles` row
- * (which carries the RBAC `role`). Returns null if signed out.
+ * Fetches the current authenticated user plus their `identity.profiles`
+ * row (which carries the RBAC `primary_role`). Returns null if signed out.
  */
 export async function getSessionProfile() {
   const supabase = await createClient();
@@ -16,6 +16,7 @@ export async function getSessionProfile() {
   if (!user) return null;
 
   const { data: profile } = await supabase
+    .schema("identity")
     .from("profiles")
     .select("*")
     .eq("id", user.id)
@@ -26,10 +27,16 @@ export async function getSessionProfile() {
   return { user, profile };
 }
 
-/** Path each role lands on immediately after login. */
+/**
+ * Path each role lands on immediately after login. `manager` and
+ * `front_desk` don't have dedicated portals yet, so they fall back to the
+ * member portal until those phases are built.
+ */
 export const ROLE_HOME: Record<AppRole, string> = {
   admin: "/portal/admin",
+  manager: "/portal/member",
   trainer: "/portal/trainer",
+  front_desk: "/portal/member",
   member: "/portal/member",
 };
 
@@ -45,8 +52,8 @@ export async function requireRole(allowed: AppRole[]) {
     redirect("/login");
   }
 
-  if (!allowed.includes(session.profile.role)) {
-    redirect(ROLE_HOME[session.profile.role]);
+  if (!allowed.includes(session.profile.primary_role)) {
+    redirect(ROLE_HOME[session.profile.primary_role]);
   }
 
   return session;

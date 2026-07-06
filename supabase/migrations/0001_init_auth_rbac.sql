@@ -1,3 +1,10 @@
+-- ⚠️ SUPERSEDED — do not run this file.
+-- The single-schema `public.profiles` design below has been replaced by the
+-- multi-schema architecture in `0002_identity_organization_membership.sql`
+-- (identity/organization/membership schemas with fine-grained RBAC). This
+-- file was never applied to any live project and is kept only for history.
+-- See supabase/ARCHITECTURE.md for the current design.
+
 -- AXXORA Digital Ecosystem — Phase 1: Auth & RBAC foundation
 -- Apply via the Supabase SQL editor or `supabase db push`.
 
