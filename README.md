@@ -118,8 +118,8 @@ into:
 ### Setup
 
 1. Copy [`.env.local.example`](.env.local.example) to `.env.local` and fill
-   in your Supabase project URL + anon key (Supabase Dashboard → Settings →
-   API).
+   in your Supabase project URL + publishable key (Supabase Dashboard →
+   Settings → API).
 2. Apply the schema: run
    [`supabase/migrations/0001_init_auth_rbac.sql`](supabase/migrations/0001_init_auth_rbac.sql)
    in the Supabase SQL editor (or `supabase db push` if you use the CLI).

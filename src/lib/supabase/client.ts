@@ -5,7 +5,7 @@ import type { Database } from "@/lib/supabase/types";
 
 /**
  * Browser-side Supabase client. Use inside Client Components only.
- * Reads the public URL + anon key — safe to expose, RLS enforces access.
+ * Reads the public URL + publishable key — safe to expose, RLS enforces access.
  *
  * `rememberMe: false` swaps the session storage to sessionStorage so the
  * user is signed out when the browser/tab closes, instead of persisting
@@ -14,7 +14,7 @@ import type { Database } from "@/lib/supabase/types";
 export function createClient(rememberMe = true) {
   return createBrowserClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
       auth: {
         storage: rememberMe
