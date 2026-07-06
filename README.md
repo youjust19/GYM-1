@@ -92,3 +92,70 @@ To go live:
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+---
+
+## AXXORA Digital Ecosystem — Member/Trainer/Admin Portal (Phase 1)
+
+Section 9 of the spec asks for a full ERP + CRM + HRMS + CMS + blog platform
+across three role-based portals. That's a multi-phase build; **Phase 1**
+(this commit) delivers the real, working foundation everything else plugs
+into:
+
+- Supabase Auth: email/password, Google OAuth (scaffolded, disabled by
+  default), forgot/reset password, email verification, "remember me".
+- JWT session handling via `@supabase/ssr`, refreshed on every request by
+  `src/middleware.ts`.
+- Role-Based Access Control: a `profiles.role` column (`admin` / `trainer` /
+  `member`) with Postgres RLS policies, auto-provisioned on sign-up.
+- Three real, guarded portal shells at `/portal/admin`, `/portal/trainer`,
+  `/portal/member` with role-aware sidebar navigation, sign-out, and a live
+  dashboard UI (currently mock data — see below).
+- Every other nav item (Members, Payroll, CMS, Blog, Recovery Bookings, etc.)
+  routes to a "Coming Soon" placeholder rather than a dead link, so the
+  portal already feels like one unified app.
+
+### Setup
+
+1. Copy [`.env.local.example`](.env.local.example) to `.env.local` and fill
+   in your Supabase project URL + anon key (Supabase Dashboard → Settings →
+   API).
+2. Apply the schema: run
+   [`supabase/migrations/0001_init_auth_rbac.sql`](supabase/migrations/0001_init_auth_rbac.sql)
+   in the Supabase SQL editor (or `supabase db push` if you use the CLI).
+3. `npm run dev`, then visit `/signup` to create an account — it lands in
+   `profiles.role = 'member'` by default. Promote a user to `trainer` or
+   `admin` directly in the Supabase table editor for now (an admin-only
+   "manage roles" UI is a Phase 2 item).
+4. To enable Google sign-in: turn on the Google provider under Supabase
+   Dashboard → Authentication → Providers, then set
+   `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true` in `.env.local`.
+
+### What's mocked vs. real
+
+| Area | Status |
+|---|---|
+| Auth (signup/login/logout/forgot/reset/session refresh) | **Real**, backed by Supabase |
+| RBAC + route guards (`requireRole`) | **Real** |
+| Portal navigation, sidebar, sign-out | **Real** |
+| Dashboard KPI numbers, graphs, activity feed | **Mock data** — `TODO(Phase N)` comments mark exactly where to wire live queries |
+| Members/Trainers/Payments/Payroll/Expenses/Blog/CMS/Calendar/Attendance/Leave/Recovery pages | **"Coming Soon" placeholders** — routed and navigable, not yet built |
+| Two-Factor Auth | Not yet implemented (Supabase MFA/TOTP is the planned approach — Phase 2) |
+| Razorpay/Stripe, payroll, PDF/Excel export | Not yet implemented — needs live payment gateway keys before it can be wired |
+
+### Suggested next phases
+
+1. **Phase 2 — Member portal**: real `workouts`, `attendance`, `progress`,
+   `memberships`, `recovery_bookings` tables + pages; Supabase MFA enrollment.
+2. **Phase 3 — Trainer portal**: `classes`, `sessions`, assigned-member
+   workflows, blog drafting.
+3. **Phase 4 — Admin ERP/CRM/HRMS**: member management, payroll, expenses,
+   reports, admin role-management UI.
+4. **Phase 5 — Blog + CMS**: public blog (categories/SEO/comments) and a
+   no-code CMS for the marketing site's sections.
+5. **Phase 6 — Payments**: Razorpay (India) + Stripe (international)
+   checkout, invoices, payment reminders — requires live API keys.
+
+Each phase should add its own `supabase/migrations/000N_*.sql` file following
+the RLS pattern established in `0001_init_auth_rbac.sql`.
+

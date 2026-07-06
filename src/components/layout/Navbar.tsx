@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 const NAV_LINKS = [
@@ -48,9 +49,19 @@ export default function Navbar() {
         ))}
       </nav>
 
-      <Button variant="outline" className="!px-5 !py-2.5 text-xs">
-        Join
-      </Button>
+      <div className="flex items-center gap-3">
+        <Link
+          href="/login"
+          className="hidden sm:block text-xs font-mono uppercase tracking-widest text-white/60 hover:text-neon transition-colors"
+        >
+          Member Login
+        </Link>
+        <Link href="/signup">
+          <Button variant="outline" className="!px-5 !py-2.5 text-xs">
+            Join
+          </Button>
+        </Link>
+      </div>
     </motion.header>
   );
 }
